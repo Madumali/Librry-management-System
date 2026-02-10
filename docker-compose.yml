@@ -1,0 +1,44 @@
+services:
+  # Backend Server (SQLite - no separate DB needed)
+  server:
+    image: nadeeshamadumalihettiarachc987/library-server:1.2
+    container_name: library-server
+    environment:
+      NODE_ENV: production
+      JWT_SECRET: your_jwt_secret_key_here
+      PORT: 5000
+    ports:
+      - "5000:5000"  # Fixed: Map to same port for consistency
+    volumes:
+      - library_data:/app/server/data  # Persist database
+    restart: unless-stopped
+    networks:
+      - library-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:5000/api/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+ 
+  # Frontend Client
+  client:
+    image: nadeeshamadumalihettiarachc987/library-client:1.2
+    container_name: library-client
+    environment:
+      # Fixed: Use server container name for internal communication
+      REACT_APP_API_URL: http://server:5000/api
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+    restart: unless-stopped
+    networks:
+      - library-network
+ 
+volumes:
+  library_data:
+    driver: local
+ 
+networks:
+  library-network:
+    driver: bridge

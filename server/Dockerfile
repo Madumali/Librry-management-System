@@ -1,6 +1,9 @@
 # Use official Node.js runtime as base image
 FROM node:18-alpine
 
+# Install sqlite3
+RUN apk add --no-cache sqlite
+
 # Set working directory
 WORKDIR /app
 
@@ -19,5 +22,6 @@ EXPOSE 5000
 # Set environment variables
 ENV NODE_ENV=development
 
-# Start the application
-CMD ["npm", "start"]
+# Run initDb.js first, then start the app
+CMD ["sh", "-c", "node scripts/initDb.js && npm start"]
+
